@@ -82,7 +82,7 @@ this->request(receiver, code, type, content ...).on_reply({
 // this->send(receiver, code, Message::Type::Request, content ...).on_reply(...);
 ```
 
-After `ActorBehavior::request` is called and the request is sent, the actor will actively wait for a `Message::Type::Response` message. Before receiving a response message, the processing of the messages of the other types will be delayed. `ActorBehavior::request()` is synchronous.
+After `ActorBehavior::request()` is called and the request is sent, the actor will actively wait for a `Message::Type::Response` message. Before receiving a response message, messages of the other types will be stored and the processing of these messages will be delayed. `ActorBehavior::request()` is synchronous.
 
 To reply to a `Message::Type::Request` message, the actor should send a `Message::Type::Response` message:
 ```c++
