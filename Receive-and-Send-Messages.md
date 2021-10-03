@@ -2,20 +2,18 @@
 
 For [class-based actors](https://github.com/zzxx-husky/ZAF/wiki/Customize-and-Spawn-an-Actor#class-based-customization), we don't explicitly ask the actor to receive messages, because it starts listening for messages once it is running. We only need to define the behavior of message processing, i.e., by overriding `ActorBehavior::behavior()`.
 
-For [lambda-based actors](https://github.com/zzxx-husky/ZAF/wiki/Customize-and-Spawn-an-Actor#lambda-based-customization) or for the cases we want to customize how the actors receive messages, we can use `ActorBehavior::receive()` to receive messages until `ActorBehavior::deactivate()` is called, or `ActorBehavior::receive_once()` to receive one message. Both `receive()` and `receive_once()` require a `MessageHandlers`. Here are some examples:
-
-`ActorBehavior::receive()` will keep receiving message until `ActorBehavior::deactivate()` is called.
+For [lambda-based actors](https://github.com/zzxx-husky/ZAF/wiki/Customize-and-Spawn-an-Actor#lambda-based-customization) or for the cases we want to customize how the actors receive messages, we can use `ActorBehavior::receive()` to receive multiple messages, or `ActorBehavior::receive_once()` to receive one message. Both `receive()` and `receive_once()` require a `MessageHandlers`. `ActorBehavior::receive()` will keep receiving message until `ActorBehavior::deactivate()` is called. Here are some examples:
 
 ```c++
 actor_system.spawn([&](ActorBehavior& self) {
-  // 1. keep multiple messages
+  // 1. receive multiple messages
   self.receive({
     Code{0} - [&](...) { ... },
     Code{1} - [&](...) { ... },
     ...
     Code{99} - [&]() { self.deactivate(); } // this will stop `receive()`
   });
-  // 2. receive one message
+  // 2. wait until one message is received
   self.receive_once({
     Code{0} - [&](...) { ... }
   });
@@ -23,11 +21,16 @@ actor_system.spawn([&](ActorBehavior& self) {
   self.receive_once({
     Code{0} - [&](...) { ... }
   }, std::chrono::milliseconds{1000});
-  // 4. Non-blockingly receive a message. Return immediately if there is no message currently.
+  // 4. Try to receive a message. Return immediately if there is no message currently.
   self.receive_once({
     Code{0} - [&](...) { ... }
   }, true);
   // 5. Process raw Messages
+  self.receive([&](Message* m) {
+    ...
+    delete m; // need to delete the message after use.
+  });
+  // 6. Process one raw Messages
   self.receive_once([&](Message* m) {
     ...
     delete m; // need to delete the message after use.
