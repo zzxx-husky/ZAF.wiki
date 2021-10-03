@@ -39,7 +39,7 @@ actor_system.spawn([&](ActorBehavior& self) {
 
 There are different ways to deliver a message to an actor, including `send`, `reply`, `request` and `delayed_send`.
 
-### Send
+### send
 
 Suppose we have the `Actor` handle of the receiver actor who we want to send a message to:
 ```c++
@@ -56,7 +56,7 @@ The actor will not wait for the reply of the message that is sent (if there is a
 
 The order of the messages sent from one actor to another actor is FIFO.
 
-### Reply
+### reply
 
 `ActorBehavior::reply` is a shortcut for sending a message back to the sender actor who sends the message that is being processed at the moment.
 
@@ -67,7 +67,7 @@ this->reply(code, type, content ...);
 // this->send(this->get_current_sender_actor(), code, type, content ...);
 ```
 
-### Request
+### request
 
 For some cases, we want to send a message and process its reply, before we process other messages. This can be done by `ActorBehavior::request`, where we send out a `Message::Type::Request` message, wait for the reply and process the reply by the `MessageHandler` specified in the `on_reply`:
 ```c++
@@ -100,7 +100,7 @@ this->delayed_send(
   receiver, code, Message::Type::Response, content ...);
 ```
 
-To use `WithDelayedSend`, we need to inhert `WithDelaySend`. Below is an example where the actor executes a periodical task every 500ms.
+We need to inhert `WithDelaySend` to use it. Below shows an example where the actor executes a periodical task every 500ms.
 ```c++
 struct NewActor : public ActorBehavior, public WithDelayedSend {
   constexpr static Code PeriodicalTask{0};
