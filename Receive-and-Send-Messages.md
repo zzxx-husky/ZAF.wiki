@@ -94,7 +94,7 @@ this->reply(code, content ...);
 
 ### delayed_send
 
-That `delayed_send` is supported by a plugin `WithDelayedSend`, which allows us to specify a delay for sending a message. E.g., an actor sends a message to itself with a fixed delay repeatedly in order to take some actions periodically.
+That `delayed_send` allows us to specify a delay for sending a message. E.g., an actor sends a message to itself with a fixed delay repeatedly in order to take some actions periodically.
 
 ```c++
 // `this` is a subclass of `WithDelayedSend`
@@ -103,11 +103,10 @@ this->delayed_send(
   receiver, code, Message::Type::Response, content ...);
 ```
 
-We need to inhert `WithDelaySend` to use it. Below shows an example where the actor executes a periodical task every 500ms.
+Below shows an example where the actor executes a periodical task every 500ms.
 ```c++
-struct NewActor : public ActorBehavior, public WithDelayedSend {
+struct NewActor : public ActorBehavior {
   constexpr static Code PeriodicalTask{0};
-  using WithDelayedSend::launch;
 
   void start() override {
     this->send(*this, PeriodicalTask);
@@ -124,6 +123,4 @@ struct NewActor : public ActorBehavior, public WithDelayedSend {
 }
 ```
 
-Note that `WithDelayedSend` defines a set of `launch()`, `receive()` and `receive_once()` that are different from `ActorBehavior`, where `WithDelayedSend` waits for messages with calcluated timeout. If the timeout is reached, it means some delayed messages need to be sent out.
-
-Also note that the delay specified in `delayed_send` only means the message will be sent after the delay, instead of being sent right at the time when the delay is reached.
+Note that the delay specified in `delayed_send` only means the message will be sent after the delay, instead of being sent right at the time when the delay is reached.
