@@ -8,4 +8,4 @@ Welcome to the ZAF wiki!
 
 4. [Communication through Network via NetGate](https://github.com/zzxx-husky/ZAF/wiki/Communication-through-Network-via-NetGate)
 
-5. [Serialization]()
+5. [Serialization](https://github.com/zzxx-husky/ZAF/wiki/Serialization)
