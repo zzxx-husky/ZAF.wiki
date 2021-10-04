@@ -37,9 +37,9 @@ You may also check the [example](https://github.com/zzxx-husky/ZAF/blob/master/e
 
 `Actor` can be safely delivered among actors in the same ActorSystem, no matter whether `Actor` refers to a local one or a remote once. However, `Actor` cannot be delivered among different ActorSystems, due to many reasons, e.g., we do not know which NetGate will be used for communication with the delivered `Actor` and we do not know if the NetGate to be used is connected with the NetGate on the side of the delivered `Actor`.
 
-Therefore, to deliver an `Actor` from one ActorSystem to another, we have to steps:
+Therefore, to deliver an `Actor` from one ActorSystem to another, we have two steps:
 
-1. When sending an `Actor`, convert the `Actor` to `ActorInfo` and send the `ActorInfo`. This is done by `Actor::to_actor_info`, which requires the sender actor that acquires the ActorInfo, because it makes difference if it's a remote actor or a local actor that asks for a remote actor or a local actor.
+1. When sending an `Actor`, convert the `Actor` to `ActorInfo` and send the `ActorInfo`. This is done by `Actor::to_actor_info`, which requires the actor that asks for the ActorInfo, because it makes difference if it's a remote actor or a local actor that asks for a remote actor or a local actor.
 
 2. When receiving an `ActorInfo`, convert the `ActorInfo` to `Actor` before sending messages to the `Actor`. This is done by sending a mesasge to the NetGate with code `NetGate::RetrieveActorReq` and the `ActorInfo`, where we will receive a message with code `NetGate::RetrieveActorRep` and the `Actor`.
 
@@ -75,4 +75,4 @@ Actor c = actor_system.spawn(
       }
     });
   });
-``
+```
