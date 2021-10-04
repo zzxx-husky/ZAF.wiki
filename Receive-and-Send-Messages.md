@@ -97,7 +97,7 @@ this->reply(code, content ...);
 That `delayed_send` allows us to specify a delay for sending a message. E.g., an actor sends a message to itself with a fixed delay repeatedly in order to take some actions periodically.
 
 ```c++
-// `this` is a subclass of `WithDelayedSend`
+// `this` is an `ActorBehavior`
 this->delayed_send(
   delay, // std::chrono::duration
   receiver, code, Message::Type::Response, content ...);
