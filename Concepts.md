@@ -6,7 +6,7 @@ The difference between `ActorSystem` and `ActorEngine` is that `ActorSystem` run
 
 Each `ActorSystem` contains one `zmq::context` that is used to create zmq sockets, e.g., ROUTER for in-memory communication and PUSH/PULL for network communication.
 
-### NetGate
+### NetGate and NetGateClient
 
 `NetGate` is design for message delivery among different `ActorSystem`s.
 
@@ -29,6 +29,16 @@ For sending messages, local actors send messages to the Sender of `NetGate`, the
 ```
 
 Messages are serialized/deserialized inside the sender/receiver actor, instead of the Sender/Receiver of `NetGate`.
+
+Other than sending/receiving messages to/from other `ActorSystem`, `NetGate` also support
+
++ Actor Registration: to register an actor with specified name such that remote actors can find this actor.
+
++ Actor Lookup: to lookup an named actor that is registered in a remote `NetGate`.
+
++ Actor Retrival: to obtain an `Actor` (especially a remote one) based on `ActoInfo`.
+
+`NetGateClient` is a helper class to interact with `NetGate` actor, which provides a set of functions to send/receive messages to/from the `NetGate` actor.
 
 ### Actor and ActorInfo
 
@@ -54,7 +64,7 @@ To deliver `Actor` from one `ActorSystem` to another, we need to convert `Actor`
 
 ### Message, MessageHandler and MessageHandlers
 
-`Message` is content of the communication among actors. Each `Message` carries a `Code`, which tells what the `Message` is mainly for and will be used to find correspoding `MessageHandler`.
+`Message` is the content of the communication among actors. Each `Message` carries a `Code`, which tells what the `Message` is mainly for and will be used to find correspoding `MessageHandler`.
 
 `MessageHandler` is used to process a `Message`. While `Message` erases the types of the message elements, the types will be recovered using the argument types of the `MessageHandler`. Therefore, the types of `MessageHandler` must match with the types of `Message`. ZAF calculates the hash values of types for both `MessageHandler` and `Message`, and check if the hash values match, to avoid illegal `MessageHandler` for most of the cases.
 
