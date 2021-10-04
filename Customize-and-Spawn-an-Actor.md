@@ -49,6 +49,28 @@ Actor new_actor = actor_system.spawn([&](ActorBehavior& self) {
 
 A lambda-based actor terminates when the invocation of the lambda finishes.
 
+## ScopedActor
+
+Class-based actors and lambda-based actors are running in a context that is different from where they are spawned, i.e., they should not access the context where they are spawned for thread-safety purpose. For some cases, we may want to send something in the current context to actors. That is what `ScopedActor` is designed for.
+
+`ScopedActor` is created by `ActorSystem::spawn_scoped_actor`. It is essentially a wrapper of a pointer of an `ActorBehavior` object and this `ActorBehavior` object is not running. This `ActorBehavior` object is destroyed when `ScopedActor` is destroyed, which usually happens when we go out of the scope that spawns the `ScopedActor`.
+
+Here is an example:
+```c++
+Actor worker = actor_system.spawn([&](ActorBehavior& self) {
+  worker.receive({
+    StartToWork - [&]() {
+      // start to do the work when told to do so
+    }
+  });
+});
+
+{
+  ScopedActor notifier = actor_system.spawn_scoped_actor();
+  notifier->send(worker, StartToWork);
+} // the ScopedActor is destroyed now
+```
+
 ## Spawn actors with ActorEngine
 
 `ActorEngine` runs the actors with a set of threads, where the number of threads is independent from the number of actors. Obviously, `ActorEngine` only allows class-based actors.
