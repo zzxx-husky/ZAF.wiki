@@ -14,13 +14,26 @@ void stop();
 To define a `MessageHandlers`, we need to pass a list of `Code - MessageHandler` mappings. The code of each message handler must be different. A message will be processed by the mesasge handler that shares the same code, where the argument types of the message handler must match with the element types of the messages, i.e., argument type using **auto** is not allowed and no **type conversion** on the message elements will happen. The message handler can be a lambda, a functor or a function pointer. Here is an example:
 
 ```c++
+struct FunctorX {
+  void operator()(int x) { ... }
+};
+
 struct NewActor : public ActorBehavior {
   static constexpr Code Plus{0};
   static constexpr Code Minus{1};
+  static constexpr Code MemFunc{2};
+  static constexpr Code Functor{3};
+  static constexpr Code Termination{4};
+
+  void member_function() { ... }
+
   MessageHandlers behavior() override {
     return {
       Plus  - [&](int a, int b) { this->reply(Plus,  a + b); },
-      Minus - [&](int a, int b) { this->reply(Minus, a - b); }
+      Minus - [&](int a, int b) { this->reply(Minus, a - b); },
+      MemFunc - std::bind(NewActor::member_function, this),
+      Functor - FunctorX{},
+      Termination - [&]() { this->deactivate(); }
     }
   }
 };
